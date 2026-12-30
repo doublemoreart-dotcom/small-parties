@@ -18,12 +18,13 @@ help:
 	@echo "  make ship-check  上 Git 前完整檢查（不推送）"
 	@echo "  make live-check  確認線上網址有回應：$(LIVE_URL) 與 $(SPORTTECH_URL)"
 	@echo "  make git-ready   上 Git 前提醒"
-	@echo "  make check       基本檔案、頁面結構與 inline JS 檢查"
+	@echo "  make check       基本檔案、頁面結構、成本級距與 inline JS 檢查"
 
 check:
 	@node scripts/audit-page.mjs
+	@node scripts/audit-calculator.mjs
 	@node scripts/check-inline-js.mjs
-	@echo "OK: index.html entry, favicon, assets, and inline JavaScript look good."
+	@echo "OK: index.html entry, favicon, calculator tiers, assets, and inline JavaScript look good."
 
 assets-check:
 	@node scripts/audit-assets.mjs

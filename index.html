@@ -1344,10 +1344,7 @@
       box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 18px 42px rgba(0,0,0,.18);
       overflow:hidden;
     }
-    .result.is-clickable{
-      cursor:pointer;
-    }
-    .result.is-clickable:hover .calculator-display{
+    .result:has(.result-jump-note:hover) .calculator-display{
       border-color:rgba(102,227,196,.36);
       box-shadow:0 0 22px rgba(102,227,196,.08);
     }
@@ -1391,11 +1388,21 @@
       line-height:1.45;
     }
     .result-jump-note{
-      display:block;
-      margin-top:8px;
+      display:inline-block;
+      margin:8px 0 0;
+      padding:0;
+      border:0;
+      background:transparent;
       color:var(--accent);
+      font:inherit;
       font-size:12px;
       font-weight:800;
+      text-decoration:underline;
+      text-underline-offset:3px;
+      cursor:pointer;
+    }
+    .result-jump-note[hidden]{
+      display:none;
     }
     .result-insight{
       margin-top:0;
@@ -2148,7 +2155,7 @@
         <summary>
           <span class="panel-heading">
             <strong><svg class="icon"><use href="#icon-flow"></use></svg>價格區間比較</strong>
-            <span>以報價單形式比較 5–15萬、15–50萬、50萬以上會涵蓋哪些元素。</span>
+            <span>以報價單形式比較 5 萬至未滿 15 萬、15 萬至未滿 50 萬、50 萬以上會涵蓋哪些元素。</span>
           </span>
         </summary>
         <div class="panel-body">
@@ -2157,9 +2164,9 @@
               <thead>
                 <tr>
                   <th>成本元素</th>
-                  <th data-tier="0"><span class="quote-plan"><span>自然流量</span><strong>5–15萬</strong></span></th>
-                  <th data-tier="1"><span class="quote-plan"><span>中型戰役</span><strong>15–50萬</strong></span></th>
-                  <th data-tier="2"><span class="quote-plan"><span>大型整合</span><strong>50萬以上</strong></span></th>
+                  <th data-tier="0"><span class="quote-plan"><span>自然流量</span><strong>5 萬至未滿 15 萬</strong></span></th>
+                  <th data-tier="1"><span class="quote-plan"><span>中型戰役</span><strong>15 萬至未滿 50 萬</strong></span></th>
+                  <th data-tier="2"><span class="quote-plan"><span>大型整合</span><strong>50 萬以上</strong></span></th>
                 </tr>
               </thead>
               <tbody>
@@ -2224,7 +2231,7 @@
               <div class="calc-inputs">
                 <div class="calc-context">
                   <strong><svg class="icon"><use href="#icon-flow"></use></svg>與上方報價單連動</strong>
-                  <p>三個滑桿分別對應「人力工時、完整人力成本、投放與外部節點」，總額會回推到自然流量、中型戰役或大型整合的成本區間。</p>
+                  <p>三個滑桿分別對應「人力工時、完整人力成本、投放與外部節點」，總額會回推到未滿 5 萬、自然流量、中型戰役或大型整合的成本區間。</p>
                 </div>
                 <label><svg class="icon"><use href="#icon-work-hours"></use></svg>人力總工時：<b id="hoursOut">110</b> 小時
                   <span class="calc-control">
@@ -2248,15 +2255,15 @@
                   </span>
                 </label>
               </div>
-              <div id="calculatorResult" class="result is-clickable" role="button" tabindex="0" aria-label="查看目前成本對應的價格區間">
+              <div id="calculatorResult" class="result">
                 <div class="result-main">
                   <span class="result-label">估計總成本</span>
                   <strong id="total" class="calculator-display">197,000 元</strong>
                   <span class="result-note">* 未含長期品牌與組織建置</span>
-                  <span class="result-jump-note">點擊查看對應報價欄位</span>
+                  <button id="tierJump" class="result-jump-note" type="button">查看對應報價欄位</button>
                 </div>
                 <div class="result-insight" aria-live="polite">
-                  <span id="tierBadge" class="tier-badge"><svg class="icon"><use href="#icon-flow"></use></svg>中型戰役｜15–50萬</span>
+                  <span id="tierBadge" class="tier-badge"><svg class="icon"><use href="#icon-flow"></use></svg>中型戰役｜15 萬至未滿 50 萬</span>
                   <p id="tierDesc">已超過單純低投放，更接近跨平台分發、部分廣告與即時監測的操作規模。</p>
                   <ul id="tierItems" class="tier-list">
                     <li>議題研究與定調</li>
@@ -2459,6 +2466,60 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollToPlugin.min.js"></script>
+  <script id="calculator-tier-model">
+    (function(global){
+      const tiers = Object.freeze([
+        Object.freeze({
+          id:'under-50000',
+          quoteIndex:null,
+          min:0,
+          max:50000,
+          label:'未滿 5 萬',
+          desc:'目前總額未滿 5 萬，保留估算結果供參考，但不對應上方任何報價欄位。',
+          items:['小額或短期執行', '尚未進入報價表級距', '可依實際需求補估外部成本']
+        }),
+        Object.freeze({
+          id:'50000-149999',
+          quoteIndex:0,
+          min:50000,
+          max:150000,
+          label:'自然流量｜5 萬至未滿 15 萬',
+          desc:'落在上方報價單的低投放區間，重點通常是議題定調、基礎素材與既有支持者擴散。',
+          items:['議題研究與定調', '文案、設計與剪輯', '低投放與基礎監測']
+        }),
+        Object.freeze({
+          id:'150000-499999',
+          quoteIndex:1,
+          min:150000,
+          max:500000,
+          label:'中型戰役｜15 萬至未滿 50 萬',
+          desc:'已超過單純低投放，更接近跨平台分發、部分廣告與即時監測的操作規模。',
+          items:['議題研究與定調', '文案、設計與剪輯', '跨平台分發與廣告投放']
+        }),
+        Object.freeze({
+          id:'500000-plus',
+          quoteIndex:2,
+          min:500000,
+          max:Infinity,
+          label:'大型整合｜50 萬以上',
+          desc:'進入較完整的整合操作，通常會加入 KOL、媒體或活動配合，並需要更完整的風險控管。',
+          items:['KOL、媒體與活動配合', '即時監測與成效回報', '風險控管與危機處理']
+        })
+      ]);
+
+      function classifyCost(total){
+        const value = Number(total);
+        if (!Number.isFinite(value) || value < 0) {
+          throw new TypeError('Cost total must be a non-negative finite number.');
+        }
+        const tier = tiers.find(item => value >= item.min && value < item.max);
+        if (!tier) throw new RangeError(`No cost tier for ${value}.`);
+        return tier;
+      }
+
+      global.SmallPartiesCalculator = Object.freeze({tiers, classifyCost});
+    })(globalThis);
+  </script>
   <script>
     const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const hasGsap = motionAllowed && window.gsap;
@@ -2485,60 +2546,51 @@
     const rateOut = document.getElementById('rateOut');
     const extraOut = document.getElementById('extraOut');
     const total = document.getElementById('total');
-    const calculatorResult = document.getElementById('calculatorResult');
+    const tierJump = document.getElementById('tierJump');
     const tierBadge = document.getElementById('tierBadge');
     const tierDesc = document.getElementById('tierDesc');
     const tierItems = document.getElementById('tierItems');
     const costQuote = document.querySelector('.cost-quote');
     const costQuoteWrap = costQuote?.closest('.quote-table-wrap');
+    const costQuotePanel = costQuote?.closest('.collapsible-panel');
+    const {classifyCost} = window.SmallPartiesCalculator;
     let activeTierIndex = 1;
     const totalCounter = {value:Number(hours.value) * Number(rate.value) + Number(extra.value)};
 
-    const costTiers = [
-      {
-        index:0,
-        max:150000,
-        label:'自然流量｜5–15萬',
-        desc:'落在上方報價單的低投放區間，重點通常是議題定調、基礎素材與既有支持者擴散。',
-        items:['議題研究與定調', '文案、設計與剪輯', '低投放與基礎監測']
-      },
-      {
-        index:1,
-        max:500000,
-        label:'中型戰役｜15–50萬',
-        desc:'已超過單純低投放，更接近跨平台分發、部分廣告與即時監測的操作規模。',
-        items:['議題研究與定調', '文案、設計與剪輯', '跨平台分發與廣告投放']
-      },
-      {
-        index:2,
-        max:Infinity,
-        label:'大型整合｜50萬以上',
-        desc:'進入較完整的整合操作，通常會加入 KOL、媒體或活動配合，並需要更完整的風險控管。',
-        items:['KOL、媒體與活動配合', '即時監測與成效回報', '風險控管與危機處理']
-      }
-    ];
-
     function setActiveTier(index){
       activeTierIndex = index;
-      if (!costQuote) return;
-      costQuote.classList.remove('tier-active-0', 'tier-active-1', 'tier-active-2');
-      costQuote.classList.add(`tier-active-${index}`);
+      const hasQuoteTier = Number.isInteger(index);
+      if (costQuote) {
+        costQuote.classList.remove('tier-active-0', 'tier-active-1', 'tier-active-2');
+        if (hasQuoteTier) costQuote.classList.add(`tier-active-${index}`);
+      }
+      tierJump.hidden = !hasQuoteTier;
+      tierJump.disabled = !hasQuoteTier;
     }
 
     function scrollToActiveTier(){
-      if (!costQuote || !costQuoteWrap) return;
-      const target = costQuote.querySelector(`th[data-tier="${activeTierIndex}"]`);
-      if (!target) return;
-      const left = target.offsetLeft - (costQuoteWrap.clientWidth - target.offsetWidth) / 2;
-      const targetLeft = Math.max(0, left);
+      if (!Number.isInteger(activeTierIndex) || !costQuote || !costQuoteWrap || !costQuotePanel) return;
+      const tierIndex = activeTierIndex;
+      costQuotePanel.open = true;
 
-      if (hasGsap && window.ScrollToPlugin) {
-        gsap.to(costQuoteWrap, {scrollTo:{x:targetLeft}, duration:.52, ease:'power2.out'});
-        gsap.to(window, {scrollTo:{y:costQuoteWrap, offsetY:110}, duration:.58, ease:'power2.out'});
-      } else {
-        costQuoteWrap.scrollTo({left:targetLeft, behavior:'smooth'});
-        costQuoteWrap.scrollIntoView({behavior:'smooth', block:'center'});
-      }
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const target = costQuote.querySelector(`th[data-tier="${tierIndex}"]`);
+        if (!target) return;
+        const left = target.offsetLeft - (costQuoteWrap.clientWidth - target.offsetWidth) / 2;
+        const targetLeft = Math.max(0, left);
+        const targetTop = Math.max(0, costQuoteWrap.getBoundingClientRect().top + window.scrollY - 110);
+
+        if (!motionAllowed) {
+          costQuoteWrap.scrollTo({left:targetLeft, top:costQuoteWrap.scrollTop, behavior:'auto'});
+          window.scrollTo({left:window.scrollX, top:targetTop, behavior:'auto'});
+        } else if (hasGsap && window.ScrollToPlugin) {
+          gsap.to(costQuoteWrap, {scrollTo:{x:targetLeft}, duration:.52, ease:'power2.out'});
+          gsap.to(window, {scrollTo:{y:targetTop}, duration:.58, ease:'power2.out'});
+        } else {
+          costQuoteWrap.scrollTo({left:targetLeft, top:costQuoteWrap.scrollTop, behavior:'smooth'});
+          window.scrollTo({left:window.scrollX, top:targetTop, behavior:'smooth'});
+        }
+      }));
     }
 
     function renderTotal(value){
@@ -2566,18 +2618,13 @@
       extraOut.textContent = Number(extra.value).toLocaleString();
       const sum = Number(hours.value) * Number(rate.value) + Number(extra.value);
       updateTotalDisplay(sum);
-      const tier = costTiers.find(item => sum <= item.max);
+      const tier = classifyCost(sum);
       tierBadge.innerHTML = `<svg class="icon"><use href="#icon-flow"></use></svg>${tier.label}`;
       tierDesc.textContent = tier.desc;
       tierItems.innerHTML = tier.items.map(item => `<li>${item}</li>`).join('');
-      setActiveTier(tier.index);
+      setActiveTier(tier.quoteIndex);
     }
-    calculatorResult.addEventListener('click', scrollToActiveTier);
-    calculatorResult.addEventListener('keydown', event => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      scrollToActiveTier();
-    });
+    tierJump.addEventListener('click', scrollToActiveTier);
     [hours, rate, extra].forEach(el => el.addEventListener('input', update));
     document.querySelectorAll('.stepper').forEach(button => {
       button.addEventListener('click', () => {
